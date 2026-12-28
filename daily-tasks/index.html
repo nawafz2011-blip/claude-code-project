@@ -1,13 +1,12 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
 <title>Daily tasks</title>
-<meta name="claude:search" content="A daily housekeeping checklist in simple English for the kitchen and the house. Each task has a short explanation and Done / Not done buttons, and the list starts fresh every day. A report of the day can be sent by WhatsApp or copied. Blue and white checked kitchen towel look. Also: cleaning checklist, chore list, housekeeper tasks.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Figtree:wght@400;600;800&family=Noto+Sans+Devanagari:wght@400;600;800&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0c1734);--ink:light-dark(#10214f,#eef2ff);--soft:light-dark(#47557c,#b4c0e4);--line:light-dark(#cdd6ee,#2c3c6e);--blue:light-dark(#1f4fd1,#1b3fa3);--link:light-dark(#1f4fd1,#a9c0ff);--red:light-dark(#c92a1d,#ff9384);--redbg:light-dark(#c92a1d,#b3271b);--yes:light-dark(#e9effd,#16264f);--no:light-dark(#fdeceA,#3a1a28)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Figtree,Cairo,'Noto Sans Devanagari',system-ui,sans-serif;overflow-x:clip}
 header{background:var(--blue);color:#fff}
 .in{max-width:1080px;margin:auto;padding-inline:max(5vw,16px)}
 header .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:end;padding-top:28px}
@@ -24,10 +23,10 @@ ul.t{list-style:none;margin:0;padding:0}
 .t>li.yes{background:var(--yes)}.t>li.no{background:var(--no)}
 h3{margin:0;font-size:21px;line-height:1.25}
 .when{margin:2px 0 8px;color:var(--soft);font-size:15px;font-weight:600}
-.t p.how{margin:0;max-width:62ch}
-.t p.dont{margin:8px 0 0;color:var(--red);font-weight:600;max-width:62ch}
+.t p.how{margin:0;max-width:62ch;overflow-wrap:anywhere}
+.t p.dont{margin:8px 0 0;color:var(--red);font-weight:600;max-width:62ch;overflow-wrap:anywhere}
 .btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-self:center}
-button,a.b{font:600 17px Figtree,system-ui,sans-serif;min-height:52px;padding:8px 14px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:grid;place-items:center;text-align:center;text-decoration:none}
+button,a.b{font:600 17px Figtree,Cairo,'Noto Sans Devanagari',system-ui,sans-serif;min-height:52px;padding:8px 14px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:grid;place-items:center;text-align:center;text-decoration:none}
 button[data-v=yes][aria-pressed=true],a.b{background:var(--blue);border-color:var(--blue);color:#fff}
 button[data-v=no][aria-pressed=true]{background:var(--redbg);border-color:var(--redbg);color:#fff}
 :focus-visible{outline:3px solid #f5b800;outline-offset:2px}
@@ -37,8 +36,27 @@ footer h2{margin-top:28px}footer p{max-width:60ch;margin:4px 0 16px}
 #msg{min-height:1.5em;font-weight:600;margin:12px 0 0}
 @media(max-width:640px){header .in{grid-template-columns:minmax(0,1fr) 42%;gap:10px}.t>li{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+h1,h2,h3,p,b{overflow-wrap:anywhere}
+header .langs{display:flex;flex-wrap:wrap;gap:6px;padding-top:14px}
+.langs button{min-height:44px;font-size:15px;padding:4px 12px;background:transparent;border-color:#ffffff66;color:#fff}
+.langs button[aria-pressed=true]{background:#fff;color:#143a9e;border-color:#fff}
+.top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding-top:20px}
+.top p{margin:0;font-weight:600}
+.link{background:none;border:0;color:var(--link);text-decoration:underline;min-height:44px;padding:4px;display:inline-grid}
+.link.red{color:var(--red)}
+.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;max-width:700px;margin-top:16px}
+.pick button{min-height:110px;font-size:24px;font-weight:800}.pick small{display:block;font-size:16px;font-weight:400;line-height:1.35}
+form{display:grid;gap:14px;max-width:460px;margin-top:16px}
+label{display:grid;gap:4px;font-weight:600}small.h{font-weight:400;color:var(--soft);font-size:15px}
+input,textarea,select{font:17px Figtree,Cairo,'Noto Sans Devanagari',system-ui,sans-serif;min-height:50px;width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+button.p{background:var(--blue);border-color:var(--blue);color:#fff}
+.msg{font-weight:600;margin:14px 0 0}.msg:empty{display:none}.err{color:var(--red)}
+.rows{list-style:none;margin:8px 0 0;padding:0}.rows>li{border-bottom:1px solid var(--line);padding:10px 0;display:flex;flex-wrap:wrap;gap:2px 12px;align-items:center;justify-content:space-between}
+.rows>li>span{flex:1 1 200px;overflow-wrap:anywhere}.rows .off{color:var(--soft);text-decoration:line-through}
+.ask{background:var(--yes);padding:16px;margin-top:16px;border-radius:10px;max-width:700px}.ask p{margin:0 0 12px}
+main{padding-bottom:48px}h2.bad{color:var(--red)}
 </style></head><body>
-<header><div class="in"><div><h1>Daily tasks</h1><p><b id="day"></b><br>Read each task. Do it. Then press Done or Not done.</p></div>
+<header><div class="in langs" id="langs"></div><div class="in"><div><h1 id="h">Daily tasks</h1><p><b id="day"></b><br><span id="intro"></span></p></div>
 <svg viewBox="0 0 420 230" role="img" aria-label="Kitchen counter with a cleaning spray, a sugar jar, a tea jar and a clean checked towel">
 <defs><pattern id="g" width="28" height="28" patternUnits="userSpaceOnUse"><path fill="#fff" d="M0 0h28v28H0z"/><path fill="#e2382a" opacity=".45" d="M0 0h14v28H0z"/><path fill="#e2382a" opacity=".45" d="M0 0h28v14H0z"/></pattern></defs>
 <path fill="#143a9e" d="M0 178h420v52H0z"/><path fill="#dfe7fb" d="M0 162h420v18H0z"/>
@@ -50,39 +68,129 @@ footer h2{margin-top:28px}footer p{max-width:60ch;margin:4px 0 16px}
 <g font-size="16" font-weight="800" fill="#10214f" font-family="Figtree,sans-serif" text-anchor="middle"><text x="184" y="132">Sugar</text><text x="270" y="132">Tea</text></g>
 <path fill="url(#g)" d="M334 156h76v66q-38 7-76 0z"/><path fill="#10214f" opacity=".18" d="M334 180h76v7h-76z"/>
 </svg></div></header>
-<div class="bar"><div class="in"><p id="count" aria-live="polite"></p><div class="track"><i id="fill"></i></div></div></div>
-<main class="in"><h2>Kitchen</h2><ul class="t" id="kitchen"></ul><h2>House</h2><ul class="t" id="house"></ul></main>
-<footer><div class="in"><h2>Finish the day</h2><p>When all tasks are answered, send the report. A new empty list opens every day.</p>
-<div class="send"><a class="b" id="wa" target="_blank" rel="noopener" href="https://wa.me/">Send on WhatsApp</a><button id="copy">Copy report</button></div><p id="msg" role="status"></p></div></footer>
+<div class="bar" id="bar" hidden><div class="in"><p id="count" aria-live="polite"></p><div class="track"><i id="fill"></i></div></div></div>
+<main class="in" id="app"></main>
+<script src="lang.js?v=1"></script>
 <script>{
-const T={kitchen:[
-["towels","Change all kitchen towels","Every day","Take away the towel for drying dishes and the cloths for the counter and jars. Put out clean ones. Send the used ones for a proper wash with detergent.","Do not rinse a towel by hand and use it again the next day."],
-["counter-am","Clean the kitchen counter in the morning","Every morning","Spray the kitchen cleaner on the whole counter. Wipe it with a clean cloth until it is clean and dry.","Do not use only a cloth with water. Water alone does not clean it."],
-["counter-cook","Clean the counter after cooking","Every time the kitchen is used","After each cooking, clean the counter again with the kitchen cleaner spray. Do not wait until the next morning."],
-["jars","Clean the sugar and tea jars","Every day, after use","Wipe the outside and the lid of each jar with cleaner and a clean cloth. Dry it, then put it back in its place."],
-["appliances","Clean the microwave, air fryer and other machines","Every day, after use","Clean every machine on the counter. First switch it off, unplug it and let it cool. Put the cleaner on the cloth, then wipe the machine."],
-["cooking-items","Wipe everything used for cooking","Before putting it back","Wipe the spice jars, oil bottles, sauce bottles and everything else used for cooking. Then put them back in their place.","Do not put back anything oily, sticky or dirty."],
-["groceries","Clean new groceries","Before they go in the fridge","When an order comes, wipe the outside of every pack, bottle and box with cleaner. Then put it in the fridge. If no order came today, press Done.","Do not use only a wet towel. Do not put cleaner on fresh fruit, vegetables or open food."],
-["fridge","Check and clean the fridge","Every time you open it","Look at the shelves, drawers and door. If something is not clean, wipe it right away with the fridge cleaner. This is your responsibility."]],
-house:[
-["kids-clothes","Put the children's clothes in the wardrobe","Every day","Fold the clothes and put them inside the wardrobe right away. The table in the children's room must be empty of clothes.","Do not leave clothes on the table or on top of the wardrobe."],
-["sofa-clothes","Take all clothes out of the living room","Every day","Check the sofa and its sides. Put all clothes back inside the wardrobe.","Do not leave clothes on the edge of the sofa."],
-["bins","Put a new bag in every trash bin","Every day","After you empty a bin, put in a new trash bag right away. Then check every bin in the house.","Do not leave any bin without a bag."]]};
-const $=i=>document.getElementById(i),all=[...T.kitchen,...T.house],K="daily-tasks:";
-let day,s={};
+const KEY="home:v1",OLD="daily-tasks:",$=i=>document.getElementById(i);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+let S={},view="",msg="",err="",ask=null,rep=null,inv=null,editing=null,day="",canSave=true;
+try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));canSave=true}catch{canSave=false}};
+const guess=(navigator.language||"en").slice(0,2).replace("fi","tl");
+let lang=LANGS[S.lang]?S.lang:LANGS[guess]?guess:"en";
+const T=(k,o={})=>UI[lang][k].replace(/\{(\w)\}/g,(m,x)=>o[x]??"");
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
-const nice=()=>new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"});
-for(const k in T)$(k).innerHTML=T[k].map(([id,h,w,how,no])=>`<li id="t-${id}"><div><h3>${h}</h3><p class="when">${w}</p><p class="how">${how}</p>${no?`<p class="dont">${no}</p>`:""}</div><div class="btns" role="group" aria-label="${h}"><button id="${id}-yes" data-id="${id}" data-v="yes">Done</button><button id="${id}-no" data-id="${id}" data-v="no">Not done</button></div></li>`).join("");
-const pick=v=>all.filter(t=>s[t[0]]===v);
-const report=()=>{const l=(h,a)=>a.length?`\n\n${h} (${a.length})\n`+a.map(t=>"- "+t[1]).join("\n"):"";
-return `Daily tasks, ${$("day").textContent}\n${pick("yes").length} of ${all.length} done`+l("DONE",pick("yes"))+l("NOT DONE",pick("no"))+l("NO ANSWER",pick(undefined))};
-const draw=()=>{for(const [id] of all){$("t-"+id).className=s[id]||"";for(const v of["yes","no"])$(id+"-"+v).setAttribute("aria-pressed",s[id]===v)}
-const y=pick("yes").length,n=pick("no").length;$("count").textContent=y===all.length?"All tasks are done. Thank you!":`${y} of ${all.length} done`+(n?`, ${n} not done`:"");
-$("fill").style.width=100*y/all.length+"%";$("wa").href="https://wa.me/?text="+encodeURIComponent(report())};
-const load=()=>{if(day===today())return false;day=today();s={};try{s=JSON.parse(localStorage.getItem(K+day))||{}}catch{}$("day").textContent=nice();$("msg").textContent="";draw();return true};
-document.querySelector("main").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;load();const{id,v}=b.dataset;if(s[id]===v)delete s[id];else s[id]=v;
-try{localStorage.setItem(K+day,JSON.stringify(s))}catch{$("msg").textContent="This phone cannot save the list. Send the report before you close the page."}draw()});
-$("wa").addEventListener("click",e=>{if(load())e.preventDefault()});
-$("copy").addEventListener("click",async()=>{load();try{await navigator.clipboard.writeText(report());$("msg").textContent="Report copied."}catch{$("msg").textContent="Could not copy. Use the WhatsApp button."}});
-document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});setInterval(load,60000);load();
+const loc={ar:"ar-u-ca-gregory-nu-latn",en:"en-GB",tl:"fil",id:"id",hi:"hi"};
+const nice=k=>{const[y,m,d]=k.split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString(loc[lang],{weekday:"long",day:"numeric",month:"long"})};
+const rand=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(b=>b.toString(16).padStart(2,"0")).join("");
+// The password only locks the page on this phone: it is stored as a salted hash.
+const hash=async(p,salt)=>{const e=new TextEncoder(),k=await crypto.subtle.importKey("raw",e.encode(p),"PBKDF2",false,["deriveBits"]);
+return[...new Uint8Array(await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:e.encode(salt),iterations:200000},k,256))].map(b=>b.toString(16).padStart(2,"0")).join("")};
+// Links carry the data after #, so it goes from phone to phone and is stored on no server.
+const pack=o=>{let s="";for(const b of new TextEncoder().encode(JSON.stringify(o)))s+=String.fromCharCode(b);return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")};
+const unpack=t=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0))));
+const base=()=>location.href.split("#")[0];
+const wa=t=>"https://wa.me/?text="+encodeURIComponent(t);
+const str=(v,n)=>typeof v==="string"?v.slice(0,n):"";
+const list=v=>Array.isArray(v)?v.slice(0,200):[];
+const own=v=>list(v).filter(t=>t&&/^c[0-9a-f]{8}$/.test(t.i)).map(t=>({i:t.i,s:t.s==="house"?"house":"kitchen",t:str(t.t,200),p:str(t.p,1000)}));
+const tasks=(o,all)=>["kitchen","house"].map(s=>[s,[...TASK_IDS[s].filter(i=>all||!o?.off?.includes(i)).map(i=>({i,t:TASKS[lang][i][0],w:TASKS[lang][i][1],p:TASKS[lang][i][2],n:TASKS[lang][i][3]})),...(o?.own||[]).filter(t=>t.s===s)]]);
+const flat=o=>tasks(o).flatMap(x=>x[1]);
+const marks=()=>{try{return JSON.parse(localStorage.getItem(OLD+day))||{}}catch{return{}}};
+const invite=()=>{const m=S.madam;return base()+"#j="+pack({h:m.house,n:m.name,l:lang,off:m.off,own:m.own})};
+const inviteText=()=>UI[lang].invMsg+"\n"+invite();
+const report=()=>{const L=S.helper.link,a=flat(L),s=marks(),g=v=>a.filter(t=>s[t.i]===v).map(t=>t.i),y=g("yes"),c={};
+for(const t of L?.own||[])c[t.i]=t.t;
+const l=LANGS[L?.l]?L.l:lang;
+return UI[l].repMsg.replace("{n}",()=>S.helper.name).replace("{y}",y.length).replace("{t}",a.length)+"\n"+base()+"#r="+pack({h:L?.h||"",n:S.helper.name,l,d:day,y,x:g("no"),u:g(undefined),c})};
+
+const readHash=()=>{const m=location.hash.match(/^#([jr])=(.+)$/);if(!m)return;
+history.replaceState(null,"",location.pathname+location.search);msg=err="";ask=rep=null;
+try{const o=unpack(m[2]);if(!o||typeof o!=="object")throw 0;
+if(m[1]==="j"){const L={h:str(o.h,40),n:str(o.n,60),l:LANGS[o.l]?o.l:"en",off:list(o.off).map(x=>str(x,40)),own:own(o.own)};if(!L.h)throw 0;
+rep=null;const H=S.helper;
+if(!H){inv=L;S.me=null;view="signup-helper"}
+else if(!H.link||H.link.h===L.h){const same=H.link;H.link=L;msg=same?"updated":"linkOk";view="";if(S.me!=="helper"){S.me=null;view="login-helper"}}
+else{inv=L;ask="change";view="";if(S.me!=="helper"){S.me=null;view="login-helper"}}
+save()}
+else{const ids=v=>list(v).map(x=>str(x,40)),c={};for(const k in o.c||{})if(/^c[0-9a-f]{8}$/.test(k))c[k]=str(o.c[k],200);
+if(!/^\d{4}-\d{1,2}-\d{1,2}$/.test(o.d))throw 0;
+rep={h:str(o.h,40),n:str(o.n,60),d:o.d,y:ids(o.y),x:ids(o.x),u:ids(o.u),c};
+if(!S.lang&&LANGS[o.l])lang=o.l;
+const M=S.madam;if(!M)rep.m="viewOnly";else if(M.house!==rep.h)rep.m="other";else{const{m:_,...r}=rep;M.reports[r.d]=r;const k=Object.keys(M.reports).sort((a,b)=>ms(b)-ms(a));k.slice(60).forEach(x=>delete M.reports[x]);save();rep.m=canSave?"saved":"noSave"}}
+}catch{err="badLink"}};
+const ms=k=>{const[y,m,d]=k.split("-").map(Number);return+new Date(y,m-1,d)};
+const title=(i,c)=>TASKS[lang][i]?.[0]||c?.[i]||S.madam?.own.find(t=>t.i===i)?.t||i;
+
+const notes=()=>`<p class="msg" role="status">${msg?esc(T(msg,{n:S.helper?.link?.n})):""}</p><p class="msg err" role="alert">${err?esc(T(err)):!canSave?esc(T("noSave")):""}</p>`;
+const who=()=>`<h2>${T("who")}</h2>${notes()}<div class="pick">${["madam","helper"].map(r=>`<button data-a="role" data-v="${r}"><span>${T(r)}<small>${T(r+"Sub")}</small></span></button>`).join("")}</div>`;
+const auth=(kind,r)=>`<h2>${T(kind)}: ${T(r)}</h2>${kind==="signup"&&r==="helper"&&inv?`<p>${esc(T("invited",{n:inv.n}))}</p>`:""}
+<form id="f" data-k="${kind}" data-r="${r}"><label>${T("name")}<input id="nm" autocomplete="username" maxlength="60" required></label>
+<label>${T("pass")}<input id="pw" type="password" autocomplete="${kind==="signup"?"new-password":"current-password"}" required>${kind==="signup"?`<small class="h">${T("passHint")}</small>`:""}</label>
+<button class="p">${T(kind)}</button></form>${notes()}
+${ask==="forgot"?`<div class="ask"><p>${T("forgotAsk")}</p><div class="send"><button data-a="wipe" data-v="${r}">${T("del")}</button><button data-a="noask">${T("cancel")}</button></div></div>`:""}
+<button class="link" data-a="back">${T("back")}</button> ${kind==="login"?`<button class="link" data-a="forgot">${T("forgot")}</button>`:""}`;
+const repView=(r,full)=>`<h2>${T("report")}: ${esc(nice(r.d))}</h2><p>${esc(T("from",{n:r.n}))}. ${T("count",{y:r.y.length,t:r.y.length+r.x.length+r.u.length})}</p>${r.m?`<p class="msg">${T(r.m)}</p>`:""}
+${[["x","rNot"],["u","noAns"],["y","rDone"]].map(([k,h])=>r[k].length?`<h3 style="margin-top:20px${k==="y"?"":";color:var(--red)"}">${T(h)} (${r[k].length})</h3><ul class="rows">${r[k].map(i=>`<li><span>${esc(title(i,r.c))}</span></li>`).join("")}</ul>`:"").join("")}
+<p><button class="p" data-a="closerep">${T("close")}</button></p>`;
+const topbar=(a,b)=>`<div class="top"><p>${esc(a)}${b?`<br><small class="h">${esc(b)}</small>`:""}</p><button class="link" data-a="logout">${T("logout")}</button></div>`;
+const form=t=>`<form id="tf"><label>${T("tTitle")}<input id="tt" maxlength="200" value="${esc(t.t)}"></label><label>${T("tHow")}<textarea id="tp" rows="3" maxlength="1000">${esc(t.p)}</textarea></label>
+<label>${T("tWhere")}<select id="ts">${["kitchen","house"].map(s=>`<option value="${s}"${t.s===s?" selected":""}>${T(s)}</option>`).join("")}</select></label><button class="p">${T("save")}</button><button type="button" data-a="noedit">${T("cancel")}</button></form>`;
+const madam=()=>{const M=S.madam,rs=Object.values(M.reports).sort((a,b)=>ms(b.d)-ms(a.d));
+return topbar(T("hello",{n:M.name}))+notes()+`<h2>${T("reports")}</h2>${rs.length?`<ul class="rows">${rs.map(r=>`<li><span><b>${esc(nice(r.d))}</b><br>${T("count",{y:r.y.length,t:r.y.length+r.x.length+r.u.length})}</span><button data-a="openrep" data-v="${esc(r.d)}">${T("report")}</button></li>`).join("")}</ul>`:`<p>${T("noRep")}</p>`}
+<h2>${T("step")}</h2><p>${T("stepSub")}</p><div class="send"><a class="b" target="_blank" rel="noopener" href="${esc(wa(inviteText()))}">${T("sendInv")}</a><button data-a="copyinv">${T("copyInv")}</button></div>
+<h2>${T("tasks")}</h2><p>${T("tasksSub")}</p>${editing?form(editing):`<button data-a="add" class="p">${T("add")}</button>`}
+${tasks(M,true).map(([s,l])=>`<h3 style="margin-top:24px">${T(s)}</h3><ul class="rows">${l.map(t=>{const c=t.s,off=M.off.includes(t.i);return`<li><span class="${off?"off":""}">${esc(t.t)}</span><div>${c?`<button class="link" data-a="edit" data-v="${t.i}">${T("edit")}</button> `:""}<button class="link ${off?"":"red"}" data-a="${c?"delown":"toggle"}" data-v="${t.i}">${T(off?"restore":"remove")}</button></div></li>`}).join("")}</ul>`).join("")}`};
+const helper=()=>{const H=S.helper,L=H.link,s=marks();
+return topbar(H.name,L?T("linked",{n:L.n}):T("notLinked"))+notes()+(ask==="change"&&inv?`<div class="ask"><p>${esc(T("changeAsk",{n:inv.n,o:L?.n}))}</p><div class="send"><button class="p" data-a="relink">${T("yesLink")}</button><button data-a="noask">${T("cancel")}</button></div></div>`:"")
++tasks(L).map(([k,l])=>l.length?`<h2>${T(k)}</h2><ul class="t">${l.map(t=>`<li id="t-${t.i}" class="${s[t.i]||""}"><div><h3>${esc(t.t)}</h3>${t.w?`<p class="when">${t.w}</p>`:""}${t.p?`<p class="how">${esc(t.p)}</p>`:""}${t.n?`<p class="dont">${t.n}</p>`:""}</div><div class="btns" role="group" aria-label="${esc(t.t)}">${[["yes","done"],["no","not"]].map(([v,w])=>`<button id="${t.i}-${v}" data-a="mark" data-i="${t.i}" data-v="${v}" aria-pressed="${s[t.i]===v}">${T(w)}</button>`).join("")}</div></li>`).join("")}</ul>`:"").join("")
++`<h2>${T("finish")}</h2><p>${T("finishSub")}</p><div class="send"><a class="b" id="wa" target="_blank" rel="noopener">${T("sendRep")}</a><button data-a="copyrep">${T("copyRep")}</button></div><p class="msg" id="cp" role="status"></p>`};
+const progress=()=>{const on=S.me==="helper"&&!rep&&S.helper;$("bar").hidden=!on;if(!on)return;
+const a=flat(S.helper.link),s=marks(),y=a.filter(t=>s[t.i]==="yes").length,x=a.filter(t=>s[t.i]==="no").length;
+$("count").textContent=a.length&&y===a.length?T("all"):T("count",{y,t:a.length})+(x?" · "+T("countNo",{x}):"");$("fill").style.width=(a.length?100*y/a.length:0)+"%";$("wa").href=wa(report())};
+const draw=()=>{day=today();const keep={};document.querySelectorAll("#app input,#app textarea,#app select").forEach(e=>keep[e.id]=e.value);
+document.documentElement.lang=lang==="tl"?"fil":lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";document.title=T("title");
+$("h").textContent=T("title");$("day").textContent=nice(day);$("intro").textContent=S.me==="madam"?T("madamIntro"):S.me==="helper"?T("intro"):"";
+$("langs").innerHTML=Object.entries(LANGS).map(([k,v])=>`<button data-a="lang" data-v="${k}" lang="${k==="tl"?"fil":k}" aria-pressed="${k===lang}">${v}</button>`).join("");
+const[k,r]=view.split("-");
+$("app").innerHTML=rep?repView(rep):S.me==="madam"&&S.madam?madam():S.me==="helper"&&S.helper?helper():k?auth(k,r):who();
+if(keep.nm!==undefined&&$("nm")||keep.tt!==undefined&&$("tt"))for(const i in keep)if($(i))$(i).value=keep[i];
+progress()};
+const go=()=>{draw();scrollTo(0,0)};
+const copy=async(t,done)=>{let m="copied";try{await navigator.clipboard.writeText(t)}catch{m="noCopy"}done(m)};
+const A={
+lang:v=>{lang=S.lang=v;save();draw()},
+role:v=>{msg=err="";view=(S[v]?"login-":"signup-")+v;go()},
+back:()=>{view=msg=err="";ask=null;inv=null;go()},
+forgot:()=>{ask="forgot";draw()},noask:()=>{ask=null;inv=null;draw()},
+wipe:v=>{const L=v==="helper"&&(inv||S.helper?.link);delete S[v];if(v==="helper")try{Object.keys(localStorage).filter(k=>k.startsWith(OLD)).forEach(k=>localStorage.removeItem(k))}catch{}
+if(L)inv=L;ask=null;err=msg="";view="signup-"+v;save();go()},
+logout:()=>{S.me=null;view=msg=err="";ask=editing=null;save();go()},
+closerep:()=>{rep=null;if(S.me!=="madam"&&S.madam&&S.me!=="helper")view="login-madam";go()},
+openrep:v=>{rep=S.madam.reports[v];go()},
+relink:()=>{S.helper.link=inv;inv=ask=null;msg="linkOk";save();go()},
+copyinv:()=>copy(inviteText(),m=>{msg=m;err="";draw();document.querySelector(".msg").scrollIntoView({block:"center"})}),
+copyrep:()=>copy(report(),m=>{$("cp").textContent=T(m)}),
+add:()=>{editing={i:"",s:"kitchen",t:"",p:""};draw();$("tt").focus()},
+edit:v=>{editing={...S.madam.own.find(t=>t.i===v)};$("tf")?.remove();draw();$("tt").focus()},
+noedit:()=>{editing=null;err="";draw()},
+toggle:v=>{const o=S.madam.off;S.madam.off=o.includes(v)?o.filter(x=>x!==v):[...o,v];msg="changed";err="";save();draw()},
+delown:v=>{S.madam.own=S.madam.own.filter(t=>t.i!==v);if(editing?.i===v)editing=null;msg="changed";err="";save();draw()},
+mark:(v,b)=>{if(day!==today())return go();const s=marks(),i=b.dataset.i;if(s[i]===v)delete s[i];else s[i]=v;
+try{localStorage.setItem(OLD+day,JSON.stringify(s))}catch{canSave=false;return draw()}
+$("t-"+i).className=s[i]||"";for(const x of["yes","no"])$(i+"-"+x).setAttribute("aria-pressed",s[i]===x);progress()}};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b)return A[b.dataset.a](b.dataset.v,b);if(e.target.closest("#wa")&&day!==today()){e.preventDefault();go()}});
+let busy=false;
+document.addEventListener("submit",async e=>{e.preventDefault();if(e.target.id==="tf"){const t={...editing,t:$("tt").value.trim(),p:$("tp").value.trim(),s:$("ts").value};
+if(!t.t){err="needTitle";msg="";return draw()}const o=S.madam.own;if(t.i)S.madam.own=o.map(x=>x.i===t.i?t:x);else o.push({...t,i:"c"+rand(4)});editing=null;msg="changed";err="";save();return draw()}
+if(busy)return;busy=true;try{const{k,r}=e.target.dataset,n=$("nm").value.trim(),p=$("pw").value;msg=err="";
+if(k==="signup"){if(!n||p.length<4){err="short";return draw()}const salt=rand(16),h=await hash(p,salt);
+S[r]=r==="madam"?{name:n,salt,hash:h,house:rand(8),off:[],own:[],reports:{}}:{name:n,salt,hash:h,link:inv};if(r==="helper"&&inv){msg="linkOk";inv=null}}
+else{const a=S[r];if(a.name.toLowerCase()!==n.toLowerCase()||await hash(p,a.salt)!==a.hash){err="bad";return draw()}}
+S.me=r;S.lang=lang;view="";if(ask!=="change")ask=null;save();go()}finally{busy=false}});
+addEventListener("hashchange",()=>{if(/^#[jr]=/.test(location.hash)){readHash();go()}});
+const tick=()=>{if(day!==today()&&!editing)draw()};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)tick()});setInterval(tick,60000);
+readHash();draw();
 }</script></body></html>
