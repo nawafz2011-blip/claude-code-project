@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daily tasks</title>
+<meta name="claude:search" content="A daily housekeeping checklist in simple English for the kitchen and the house. Each task has a short explanation and Done / Not done buttons, and the list starts fresh every day. A report of the day can be sent by WhatsApp or copied. Blue and white checked kitchen towel look. Also: cleaning checklist, chore list, housekeeper tasks.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1734);--ink:light-dark(#10214f,#eef2ff);--soft:light-dark(#47557c,#b4c0e4);--line:light-dark(#cdd6ee,#2c3c6e);--blue:light-dark(#1f4fd1,#1b3fa3);--link:light-dark(#1f4fd1,#a9c0ff);--red:light-dark(#c92a1d,#ff9384);--redbg:light-dark(#c92a1d,#b3271b);--yes:light-dark(#e9effd,#16264f);--no:light-dark(#fdeceA,#3a1a28)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--blue);color:#fff}
+.in{max-width:1080px;margin:auto;padding-inline:max(5vw,16px)}
+header .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:end;padding-top:28px}
+h1{font-size:clamp(38px,7vw,52px);line-height:1.05;margin:0 0 8px;font-weight:800}
+header p{margin:0 0 24px;max-width:34ch}
+header svg{display:block;width:100%;height:auto}
+.bar{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding-block:12px}
+.bar p{margin:0 0 8px;font-weight:600}
+.track{height:10px;border-radius:9px;background:var(--line);overflow:hidden}
+.track i{display:block;height:100%;width:0;background:var(--blue);transition:width .2s}
+h2{font-size:30px;line-height:1.1;margin:40px 0 4px;font-weight:800}
+ul.t{list-style:none;margin:0;padding:0}
+.t>li{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:12px 32px;padding:22px 14px;margin-inline:-14px;border-bottom:1px solid var(--line)}
+.t>li.yes{background:var(--yes)}.t>li.no{background:var(--no)}
+h3{margin:0;font-size:21px;line-height:1.25}
+.when{margin:2px 0 8px;color:var(--soft);font-size:15px;font-weight:600}
+.t p.how{margin:0;max-width:62ch}
+.t p.dont{margin:8px 0 0;color:var(--red);font-weight:600;max-width:62ch}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-self:center}
+button,a.b{font:600 17px Figtree,system-ui,sans-serif;min-height:52px;padding:8px 14px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:grid;place-items:center;text-align:center;text-decoration:none}
+button[data-v=yes][aria-pressed=true],a.b{background:var(--blue);border-color:var(--blue);color:#fff}
+button[data-v=no][aria-pressed=true]{background:var(--redbg);border-color:var(--redbg);color:#fff}
+:focus-visible{outline:3px solid #f5b800;outline-offset:2px}
+footer{margin-top:48px;padding-block:8px 40px;background:var(--yes)}
+footer h2{margin-top:28px}footer p{max-width:60ch;margin:4px 0 16px}
+.send{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;max-width:560px}
+#msg{min-height:1.5em;font-weight:600;margin:12px 0 0}
+@media(max-width:640px){header .in{grid-template-columns:minmax(0,1fr) 42%;gap:10px}.t>li{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header><div class="in"><div><h1>Daily tasks</h1><p><b id="day"></b><br>Read each task. Do it. Then press Done or Not done.</p></div>
+<svg viewBox="0 0 420 230" role="img" aria-label="Kitchen counter with a cleaning spray, a sugar jar, a tea jar and a clean checked towel">
+<defs><pattern id="g" width="28" height="28" patternUnits="userSpaceOnUse"><path fill="#fff" d="M0 0h28v28H0z"/><path fill="#e2382a" opacity=".45" d="M0 0h14v28H0z"/><path fill="#e2382a" opacity=".45" d="M0 0h28v14H0z"/></pattern></defs>
+<path fill="#143a9e" d="M0 178h420v52H0z"/><path fill="#dfe7fb" d="M0 162h420v18H0z"/>
+<path fill="#143a9e" opacity=".5" d="M36 156h92v6H36zM150 156h170v6H150z"/>
+<path fill="#ffd447" d="M48 96q0-18 18-22V56h26v18q18 4 18 22v66H48z"/><path fill="#e0b020" d="M94 75q16 5 16 21v66H94z"/><path fill="#fff" d="M48 108h62v32H48z"/><path fill="#10214f" d="M60 34h46l8 14H94v10H64V48h-6zM40 34h20v9H40z"/><path fill="#e2382a" d="M94 48h10q0 12 8 20h-8q-8-6-10-20z"/>
+<text x="79" y="129" text-anchor="middle" font-size="15" font-weight="800" fill="#10214f" font-family="Figtree,sans-serif">Spray</text>
+<g id="j"><rect x="154" y="88" width="68" height="74" rx="9" fill="#fff"/><path fill="#cdd9f7" d="M204 88h9q9 0 9 9v56q0 9-9 9h-9z"/><rect x="150" y="74" width="76" height="17" rx="5" fill="#e2382a"/></g>
+<use href="#j" x="86"/>
+<g font-size="16" font-weight="800" fill="#10214f" font-family="Figtree,sans-serif" text-anchor="middle"><text x="184" y="132">Sugar</text><text x="270" y="132">Tea</text></g>
+<path fill="url(#g)" d="M334 156h76v66q-38 7-76 0z"/><path fill="#10214f" opacity=".18" d="M334 180h76v7h-76z"/>
+</svg></div></header>
+<div class="bar"><div class="in"><p id="count" aria-live="polite"></p><div class="track"><i id="fill"></i></div></div></div>
+<main class="in"><h2>Kitchen</h2><ul class="t" id="kitchen"></ul><h2>House</h2><ul class="t" id="house"></ul></main>
+<footer><div class="in"><h2>Finish the day</h2><p>When all tasks are answered, send the report. A new empty list opens every day.</p>
+<div class="send"><a class="b" id="wa" target="_blank" rel="noopener" href="https://wa.me/">Send on WhatsApp</a><button id="copy">Copy report</button></div><p id="msg" role="status"></p></div></footer>
+<script>{
+const T={kitchen:[
+["towels","Change all kitchen towels","Every day","Take away the towel for drying dishes and the cloths for the counter and jars. Put out clean ones. Send the used ones for a proper wash with detergent.","Do not rinse a towel by hand and use it again the next day."],
+["counter-am","Clean the kitchen counter in the morning","Every morning","Spray the kitchen cleaner on the whole counter. Wipe it with a clean cloth until it is clean and dry.","Do not use only a cloth with water. Water alone does not clean it."],
+["counter-cook","Clean the counter after cooking","Every time the kitchen is used","After each cooking, clean the counter again with the kitchen cleaner spray. Do not wait until the next morning."],
+["jars","Clean the sugar and tea jars","Every day, after use","Wipe the outside and the lid of each jar with cleaner and a clean cloth. Dry it, then put it back in its place."],
+["appliances","Clean the microwave, air fryer and other machines","Every day, after use","Clean every machine on the counter. First switch it off, unplug it and let it cool. Put the cleaner on the cloth, then wipe the machine."],
+["cooking-items","Wipe everything used for cooking","Before putting it back","Wipe the spice jars, oil bottles, sauce bottles and everything else used for cooking. Then put them back in their place.","Do not put back anything oily, sticky or dirty."],
+["groceries","Clean new groceries","Before they go in the fridge","When an order comes, wipe the outside of every pack, bottle and box with cleaner. Then put it in the fridge. If no order came today, press Done.","Do not use only a wet towel. Do not put cleaner on fresh fruit, vegetables or open food."],
+["fridge","Check and clean the fridge","Every time you open it","Look at the shelves, drawers and door. If something is not clean, wipe it right away with the fridge cleaner. This is your responsibility."]],
+house:[
+["kids-clothes","Put the children's clothes in the wardrobe","Every day","Fold the clothes and put them inside the wardrobe right away. The table in the children's room must be empty of clothes.","Do not leave clothes on the table or on top of the wardrobe."],
+["sofa-clothes","Take all clothes out of the living room","Every day","Check the sofa and its sides. Put all clothes back inside the wardrobe.","Do not leave clothes on the edge of the sofa."],
+["bins","Put a new bag in every trash bin","Every day","After you empty a bin, put in a new trash bag right away. Then check every bin in the house.","Do not leave any bin without a bag."]]};
+const $=i=>document.getElementById(i),all=[...T.kitchen,...T.house],K="daily-tasks:";
+let day,s={};
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
+const nice=()=>new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"});
+for(const k in T)$(k).innerHTML=T[k].map(([id,h,w,how,no])=>`<li id="t-${id}"><div><h3>${h}</h3><p class="when">${w}</p><p class="how">${how}</p>${no?`<p class="dont">${no}</p>`:""}</div><div class="btns" role="group" aria-label="${h}"><button id="${id}-yes" data-id="${id}" data-v="yes">Done</button><button id="${id}-no" data-id="${id}" data-v="no">Not done</button></div></li>`).join("");
+const pick=v=>all.filter(t=>s[t[0]]===v);
+const report=()=>{const l=(h,a)=>a.length?`\n\n${h} (${a.length})\n`+a.map(t=>"- "+t[1]).join("\n"):"";
+return `Daily tasks, ${$("day").textContent}\n${pick("yes").length} of ${all.length} done`+l("DONE",pick("yes"))+l("NOT DONE",pick("no"))+l("NO ANSWER",pick(undefined))};
+const draw=()=>{for(const [id] of all){$("t-"+id).className=s[id]||"";for(const v of["yes","no"])$(id+"-"+v).setAttribute("aria-pressed",s[id]===v)}
+const y=pick("yes").length,n=pick("no").length;$("count").textContent=y===all.length?"All tasks are done. Thank you!":`${y} of ${all.length} done`+(n?`, ${n} not done`:"");
+$("fill").style.width=100*y/all.length+"%";$("wa").href="https://wa.me/?text="+encodeURIComponent(report())};
+const load=()=>{if(day===today())return false;day=today();s={};try{s=JSON.parse(localStorage.getItem(K+day))||{}}catch{}$("day").textContent=nice();$("msg").textContent="";draw();return true};
+document.querySelector("main").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;load();const{id,v}=b.dataset;if(s[id]===v)delete s[id];else s[id]=v;
+try{localStorage.setItem(K+day,JSON.stringify(s))}catch{$("msg").textContent="This phone cannot save the list. Send the report before you close the page."}draw()});
+$("wa").addEventListener("click",e=>{if(load())e.preventDefault()});
+$("copy").addEventListener("click",async()=>{load();try{await navigator.clipboard.writeText(report());$("msg").textContent="Report copied."}catch{$("msg").textContent="Could not copy. Use the WhatsApp button."}});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});setInterval(load,60000);load();
+}</script></body></html>
