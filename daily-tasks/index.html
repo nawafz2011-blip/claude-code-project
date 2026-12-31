@@ -52,7 +52,8 @@ input,textarea,select{font:17px Figtree,Cairo,'Noto Sans Devanagari',system-ui,s
 button.p{background:var(--blue);border-color:var(--blue);color:#fff}
 .msg{font-weight:600;margin:14px 0 0}.msg:empty{display:none}.err{color:var(--red)}
 .rows{list-style:none;margin:8px 0 0;padding:0}.rows>li{border-bottom:1px solid var(--line);padding:10px 0;display:flex;flex-wrap:wrap;gap:2px 12px;align-items:center;justify-content:space-between}
-.rows>li>span{flex:1 1 200px;overflow-wrap:anywhere}.rows .off{color:var(--soft);text-decoration:line-through}
+.rows>li>span{flex:1 1 200px;overflow-wrap:anywhere}.rows .open{flex:1 1 200px;border:0;background:none;padding:6px 0;display:block;text-align:start;font-weight:600;overflow-wrap:anywhere}.rows .open small{display:block;color:var(--link);font-size:15px;font-weight:400}.rows form{flex:1 1 100%;margin:8px 0}
+.rows .off span{color:var(--soft);text-decoration:line-through}
 .ask{background:var(--yes);padding:16px;margin-top:16px;border-radius:10px;max-width:700px}.ask p{margin:0 0 12px}
 main{padding-bottom:48px}h2.bad{color:var(--red)}
 </style></head><body>
@@ -70,7 +71,7 @@ main{padding-bottom:48px}h2.bad{color:var(--red)}
 </svg></div></header>
 <div class="bar" id="bar" hidden><div class="in"><p id="count" aria-live="polite"></p><div class="track"><i id="fill"></i></div></div></div>
 <main class="in" id="app"></main>
-<script src="lang.js?v=1"></script>
+<script src="lang.js?v=2"></script>
 <script>{
 const KEY="home:v1",OLD="daily-tasks:",$=i=>document.getElementById(i);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
@@ -94,14 +95,17 @@ const base=()=>location.href.split("#")[0];
 const wa=t=>"https://wa.me/?text="+encodeURIComponent(t);
 const str=(v,n)=>typeof v==="string"?v.slice(0,n):"";
 const list=v=>Array.isArray(v)?v.slice(0,200):[];
-const own=v=>list(v).filter(t=>t&&/^c[0-9a-f]{8}$/.test(t.i)).map(t=>({i:t.i,s:t.s==="house"?"house":"kitchen",t:str(t.t,200),p:str(t.p,1000)}));
-const tasks=(o,all)=>["kitchen","house"].map(s=>[s,[...TASK_IDS[s].filter(i=>all||!o?.off?.includes(i)).map(i=>({i,t:TASKS[lang][i][0],w:TASKS[lang][i][1],p:TASKS[lang][i][2],n:TASKS[lang][i][3]})),...(o?.own||[]).filter(t=>t.s===s)]]);
+// A task Madam wrote has an id like c1a2b3c4. An entry with a standard id holds only the fields she changed.
+const F={t:200,w:100,p:1000,n:300},STD=Object.values(TASK_IDS).flat(),isOwn=i=>/^c[0-9a-f]{8}$/.test(i),okId=i=>isOwn(i)||STD.includes(i);
+const std=i=>{const[t,w,p,n]=TASKS[lang][i];return{t,w,p,n}};
+const own=v=>list(v).filter(t=>t&&okId(t.i)).map(t=>{const o={i:t.i,s:t.s==="house"?"house":"kitchen"};for(const k in F)if(typeof t[k]==="string")o[k]=str(t[k],F[k]);return o});
+const tasks=(o,all)=>["kitchen","house"].map(s=>[s,[...TASK_IDS[s].filter(i=>all||!o?.off?.includes(i)).map(i=>({...std(i),...o?.own?.find(t=>t.i===i),i,s})),...(o?.own||[]).filter(t=>t.s===s&&isOwn(t.i))]]);
 const flat=o=>tasks(o).flatMap(x=>x[1]);
 const marks=()=>{try{return JSON.parse(localStorage.getItem(OLD+day))||{}}catch{return{}}};
 const invite=()=>{const m=S.madam;return base()+"#j="+pack({h:m.house,n:m.name,l:lang,off:m.off,own:m.own})};
 const inviteText=()=>UI[lang].invMsg+"\n"+invite();
 const report=()=>{const L=S.helper.link,a=flat(L),s=marks(),g=v=>a.filter(t=>s[t.i]===v).map(t=>t.i),y=g("yes"),c={};
-for(const t of L?.own||[])c[t.i]=t.t;
+for(const t of L?.own||[])if(t.t)c[t.i]=t.t;
 const l=LANGS[L?.l]?L.l:lang;
 return UI[l].repMsg.replace("{n}",()=>S.helper.name).replace("{y}",y.length).replace("{t}",a.length)+"\n"+base()+"#r="+pack({h:L?.h||"",n:S.helper.name,l,d:day,y,x:g("no"),u:g(undefined),c})};
 
@@ -114,14 +118,14 @@ if(!H){inv=L;S.me=null;view="signup-helper"}
 else if(!H.link||H.link.h===L.h){const same=H.link;H.link=L;msg=same?"updated":"linkOk";view="";if(S.me!=="helper"){S.me=null;view="login-helper"}}
 else{inv=L;ask="change";view="";if(S.me!=="helper"){S.me=null;view="login-helper"}}
 save()}
-else{const ids=v=>list(v).map(x=>str(x,40)),c={};for(const k in o.c||{})if(/^c[0-9a-f]{8}$/.test(k))c[k]=str(o.c[k],200);
+else{const ids=v=>list(v).map(x=>str(x,40)),c={};for(const k in o.c||{})if(okId(k))c[k]=str(o.c[k],200);
 if(!/^\d{4}-\d{1,2}-\d{1,2}$/.test(o.d))throw 0;
 rep={h:str(o.h,40),n:str(o.n,60),d:o.d,y:ids(o.y),x:ids(o.x),u:ids(o.u),c};
 if(!S.lang&&LANGS[o.l])lang=o.l;
 const M=S.madam;if(!M)rep.m="viewOnly";else if(M.house!==rep.h)rep.m="other";else{const{m:_,...r}=rep;M.reports[r.d]=r;const k=Object.keys(M.reports).sort((a,b)=>ms(b)-ms(a));k.slice(60).forEach(x=>delete M.reports[x]);save();rep.m=canSave?"saved":"noSave"}}
 }catch{err="badLink"}};
 const ms=k=>{const[y,m,d]=k.split("-").map(Number);return+new Date(y,m-1,d)};
-const title=(i,c)=>TASKS[lang][i]?.[0]||c?.[i]||S.madam?.own.find(t=>t.i===i)?.t||i;
+const title=(i,c)=>c?.[i]||(STD.includes(i)?std(i).t:S.madam?.own.find(t=>t.i===i)?.t)||i;
 
 const notes=()=>`<p class="msg" role="status">${msg?esc(T(msg,{n:S.helper?.link?.n})):""}</p><p class="msg err" role="alert">${err?esc(T(err)):!canSave?esc(T("noSave")):""}</p>`;
 const who=()=>`<h2>${T("who")}</h2>${notes()}<div class="pick">${["madam","helper"].map(r=>`<button data-a="role" data-v="${r}"><span>${T(r)}<small>${T(r+"Sub")}</small></span></button>`).join("")}</div>`;
@@ -135,13 +139,13 @@ const repView=(r,full)=>`<h2>${T("report")}: ${esc(nice(r.d))}</h2><p>${esc(T("f
 ${[["x","rNot"],["u","noAns"],["y","rDone"]].map(([k,h])=>r[k].length?`<h3 style="margin-top:20px${k==="y"?"":";color:var(--red)"}">${T(h)} (${r[k].length})</h3><ul class="rows">${r[k].map(i=>`<li><span>${esc(title(i,r.c))}</span></li>`).join("")}</ul>`:"").join("")}
 <p><button class="p" data-a="closerep">${T("close")}</button></p>`;
 const topbar=(a,b)=>`<div class="top"><p>${esc(a)}${b?`<br><small class="h">${esc(b)}</small>`:""}</p><button class="link" data-a="logout">${T("logout")}</button></div>`;
-const form=t=>`<form id="tf"><label>${T("tTitle")}<input id="tt" maxlength="200" value="${esc(t.t)}"></label><label>${T("tHow")}<textarea id="tp" rows="3" maxlength="1000">${esc(t.p)}</textarea></label>
-<label>${T("tWhere")}<select id="ts">${["kitchen","house"].map(s=>`<option value="${s}"${t.s===s?" selected":""}>${T(s)}</option>`).join("")}</select></label><button class="p">${T("save")}</button><button type="button" data-a="noedit">${T("cancel")}</button></form>`;
+const form=t=>`<form id="tf"><label>${T("tTitle")}<input id="tt" maxlength="200" value="${esc(t.t)}"></label><label>${T("tWhen")}<input id="tw" maxlength="100" value="${esc(t.w)}"></label><label>${T("tHow")}<textarea id="tp" rows="4" maxlength="1000">${esc(t.p)}</textarea></label><label>${T("tDont")}<textarea id="tn" rows="2" maxlength="300">${esc(t.n)}</textarea></label>
+${STD.includes(t.i)?`<small class="h">${T("noTr")}</small>`:`<label>${T("tWhere")}<select id="ts">${["kitchen","house"].map(s=>`<option value="${s}"${t.s===s?" selected":""}>${T(s)}</option>`).join("")}</select></label>`}<button class="p">${T("save")}</button>${STD.includes(t.i)&&S.madam.own.some(x=>x.i===t.i)?`<button type="button" data-a="reset" data-v="${t.i}">${T("reset")}</button>`:""}<button type="button" data-a="noedit">${T("cancel")}</button></form>`;
 const madam=()=>{const M=S.madam,rs=Object.values(M.reports).sort((a,b)=>ms(b.d)-ms(a.d));
 return topbar(T("hello",{n:M.name}))+notes()+`<h2>${T("reports")}</h2>${rs.length?`<ul class="rows">${rs.map(r=>`<li><span><b>${esc(nice(r.d))}</b><br>${T("count",{y:r.y.length,t:r.y.length+r.x.length+r.u.length})}</span><button data-a="openrep" data-v="${esc(r.d)}">${T("report")}</button></li>`).join("")}</ul>`:`<p>${T("noRep")}</p>`}
 <h2>${T("step")}</h2><p>${T("stepSub")}</p><div class="send"><a class="b" target="_blank" rel="noopener" href="${esc(wa(inviteText()))}">${T("sendInv")}</a><button data-a="copyinv">${T("copyInv")}</button></div>
-<h2>${T("tasks")}</h2><p>${T("tasksSub")}</p>${editing?form(editing):`<button data-a="add" class="p">${T("add")}</button>`}
-${tasks(M,true).map(([s,l])=>`<h3 style="margin-top:24px">${T(s)}</h3><ul class="rows">${l.map(t=>{const c=t.s,off=M.off.includes(t.i);return`<li><span class="${off?"off":""}">${esc(t.t)}</span><div>${c?`<button class="link" data-a="edit" data-v="${t.i}">${T("edit")}</button> `:""}<button class="link ${off?"":"red"}" data-a="${c?"delown":"toggle"}" data-v="${t.i}">${T(off?"restore":"remove")}</button></div></li>`}).join("")}</ul>`).join("")}`};
+<h2>${T("tasks")}</h2><p>${T("tasksSub")}</p>${editing&&!editing.i?form(editing):`<button data-a="add" class="p">${T("add")}</button>`}
+${tasks(M,true).map(([s,l])=>`<h3 style="margin-top:24px">${T(s)}</h3><ul class="rows">${l.map(t=>{if(editing?.i===t.i)return`<li>${form(editing)}</li>`;const c=isOwn(t.i),off=M.off.includes(t.i);return`<li><button class="open${off?" off":""}" id="e-${t.i}" data-a="edit" data-v="${t.i}"><span>${esc(t.t)}</span><small>${T("edit")}</small></button><div><button class="link ${off?"":"red"}" data-a="${c?"delown":"toggle"}" data-v="${t.i}">${T(off?"restore":"remove")}</button></div></li>`}).join("")}</ul>`).join("")}`};
 const helper=()=>{const H=S.helper,L=H.link,s=marks();
 return topbar(H.name,L?T("linked",{n:L.n}):T("notLinked"))+notes()+(ask==="change"&&inv?`<div class="ask"><p>${esc(T("changeAsk",{n:inv.n,o:L?.n}))}</p><div class="send"><button class="p" data-a="relink">${T("yesLink")}</button><button data-a="noask">${T("cancel")}</button></div></div>`:"")
 +tasks(L).map(([k,l])=>l.length?`<h2>${T(k)}</h2><ul class="t">${l.map(t=>`<li id="t-${t.i}" class="${s[t.i]||""}"><div><h3>${esc(t.t)}</h3>${t.w?`<p class="when">${t.w}</p>`:""}${t.p?`<p class="how">${esc(t.p)}</p>`:""}${t.n?`<p class="dont">${t.n}</p>`:""}</div><div class="btns" role="group" aria-label="${esc(t.t)}">${[["yes","done"],["no","not"]].map(([v,w])=>`<button id="${t.i}-${v}" data-a="mark" data-i="${t.i}" data-v="${v}" aria-pressed="${s[t.i]===v}">${T(w)}</button>`).join("")}</div></li>`).join("")}</ul>`:"").join("")
@@ -172,8 +176,9 @@ openrep:v=>{rep=S.madam.reports[v];go()},
 relink:()=>{S.helper.link=inv;inv=ask=null;msg="linkOk";save();go()},
 copyinv:()=>copy(inviteText(),m=>{msg=m;err="";draw();document.querySelector(".msg").scrollIntoView({block:"center"})}),
 copyrep:()=>copy(report(),m=>{$("cp").textContent=T(m)}),
-add:()=>{editing={i:"",s:"kitchen",t:"",p:""};draw();$("tt").focus()},
-edit:v=>{editing={...S.madam.own.find(t=>t.i===v)};$("tf")?.remove();draw();$("tt").focus()},
+add:()=>{$("tf")?.remove();editing={i:"",s:"kitchen",t:"",w:"",p:"",n:""};draw();$("tt").focus()},
+edit:v=>{const t=tasks(S.madam,true).flatMap(x=>x[1]).find(t=>t.i===v);if(!t)return;editing={...t};msg=err="";$("tf")?.remove();draw();$("tf").scrollIntoView({block:"nearest"});$("tt").focus({preventScroll:true})},
+reset:v=>{S.madam.own=S.madam.own.filter(t=>t.i!==v);editing=null;msg="changed";err="";save();draw();$("e-"+v).focus()},
 noedit:()=>{editing=null;err="";draw()},
 toggle:v=>{const o=S.madam.off;S.madam.off=o.includes(v)?o.filter(x=>x!==v):[...o,v];msg="changed";err="";save();draw()},
 delown:v=>{S.madam.own=S.madam.own.filter(t=>t.i!==v);if(editing?.i===v)editing=null;msg="changed";err="";save();draw()},
@@ -182,8 +187,12 @@ try{localStorage.setItem(OLD+day,JSON.stringify(s))}catch{canSave=false;return d
 $("t-"+i).className=s[i]||"";for(const x of["yes","no"])$(i+"-"+x).setAttribute("aria-pressed",s[i]===x);progress()}};
 document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b)return A[b.dataset.a](b.dataset.v,b);if(e.target.closest("#wa")&&day!==today()){e.preventDefault();go()}});
 let busy=false;
-document.addEventListener("submit",async e=>{e.preventDefault();if(e.target.id==="tf"){const t={...editing,t:$("tt").value.trim(),p:$("tp").value.trim(),s:$("ts").value};
-if(!t.t){err="needTitle";msg="";return draw()}const o=S.madam.own;if(t.i)S.madam.own=o.map(x=>x.i===t.i?t:x);else o.push({...t,i:"c"+rand(4)});editing=null;msg="changed";err="";save();return draw()}
+document.addEventListener("submit",async e=>{e.preventDefault();if(e.target.id==="tf"){const t={i:editing.i,s:$("ts")?.value||editing.s};for(const k in F)t[k]=$("t"+k).value.trim();
+if(!t.t){err="needTitle";msg="";draw();return $("tt").focus()}const o=S.madam.own;
+if(STD.includes(t.i)){const was=o.find(x=>x.i===t.i),z={i:t.i,s:t.s},d=std(t.i);let any=false;
+for(const k in F){const v=t[k]!==(editing[k]||"")?t[k]:was?.[k];if(v!==undefined&&v!==d[k]){z[k]=v;any=true}}
+S.madam.own=o.filter(x=>x.i!==t.i);if(any)S.madam.own.push(z);editing=null;msg="changed";err="";save();draw();return $("e-"+t.i).focus()}
+if(t.i)S.madam.own=o.map(x=>x.i===t.i?t:x);else o.push({...t,i:"c"+rand(4)});editing=null;msg="changed";err="";save();return draw()}
 if(busy)return;busy=true;try{const{k,r}=e.target.dataset,n=$("nm").value.trim(),p=$("pw").value;msg=err="";
 if(k==="signup"){if(!n||p.length<4){err="short";return draw()}const salt=rand(16),h=await hash(p,salt);
 S[r]=r==="madam"?{name:n,salt,hash:h,house:rand(8),off:[],own:[],reports:{}}:{name:n,salt,hash:h,link:inv};if(r==="helper"&&inv){msg="linkOk";inv=null}}
