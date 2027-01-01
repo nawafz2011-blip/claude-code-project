@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self' 'unsafe-inline';style-src 'unsafe-inline' https://fonts.googleapis.com;font-src https://fonts.gstatic.com;img-src 'self' data:;connect-src https://api.github.com;base-uri 'none'">
 <title>Daily tasks</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Figtree:wght@400;600;800&family=Noto+Sans+Devanagari:wght@400;600;800&display=swap">
 <style>
@@ -54,6 +55,7 @@ button.p{background:var(--blue);border-color:var(--blue);color:#fff}
 .rows{list-style:none;margin:8px 0 0;padding:0}.rows>li{border-bottom:1px solid var(--line);padding:10px 0;display:flex;flex-wrap:wrap;gap:2px 12px;align-items:center;justify-content:space-between}
 .rows>li>span{flex:1 1 200px;overflow-wrap:anywhere}.rows .open{flex:1 1 200px;border:0;background:none;padding:6px 0;display:block;place-items:normal;text-align:start;font-weight:600;overflow-wrap:anywhere}.rows .open small{display:block;color:var(--link);font-size:15px;font-weight:400}.rows form{flex:1 1 100%;margin:8px 0}
 .rows .off span{color:var(--soft);text-decoration:line-through}
+ol{padding-inline-start:22px;max-width:62ch}ol li{margin-bottom:6px}#net.err{color:var(--red)}
 .ask{background:var(--yes);padding:16px;margin-top:16px;border-radius:10px;max-width:700px}.ask p{margin:0 0 12px}
 main{padding-bottom:48px}h2.bad{color:var(--red)}
 </style></head><body>
@@ -71,7 +73,7 @@ main{padding-bottom:48px}h2.bad{color:var(--red)}
 </svg></div></header>
 <div class="bar" id="bar" hidden><div class="in"><p id="count" aria-live="polite"></p><div class="track"><i id="fill"></i></div></div></div>
 <main class="in" id="app"></main>
-<script src="lang.js?v=2"></script>
+<script src="lang.js?v=3"></script>
 <script>{
 const KEY="home:v1",OLD="daily-tasks:",$=i=>document.getElementById(i);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
@@ -102,7 +104,39 @@ const own=v=>list(v).filter(t=>t&&okId(t.i)).map(t=>{const o={i:t.i,s:t.s==="hou
 const tasks=(o,all)=>["kitchen","house"].map(s=>[s,[...TASK_IDS[s].filter(i=>all||!o?.off?.includes(i)).map(i=>({...std(i),...o?.own?.find(t=>t.i===i),i,s})),...(o?.own||[]).filter(t=>t.s===s&&isOwn(t.i))]]);
 const flat=o=>tasks(o).flatMap(x=>x[1]);
 const marks=()=>{try{return JSON.parse(localStorage.getItem(OLD+day))||{}}catch{return{}}};
-const invite=()=>{const m=S.madam;return base()+"#j="+pack({h:m.house,n:m.name,l:lang,off:m.off,own:m.own})};
+// Automatic updates: Madam's phone saves the task list, encrypted, in the "data" branch of this repository.
+// The key travels only in the invitation link. The GitHub token stays on Madam's phone.
+const API="https://api.github.com/repos/nawafz2011-blip/claude-code-project/contents/lists/";
+const TOKEN_URL="https://github.com/settings/personal-access-tokens/new?name=daily-tasks&description=Daily+tasks+page&target_name=nawafz2011-blip&expires_in=366&contents=write";
+const b64=u=>{let t="";for(const b of u)t+=String.fromCharCode(b);return btoa(t)},un64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+const hex=u=>[...u].map(b=>b.toString(16).padStart(2,"0")).join(""),okKey=k=>/^[0-9a-f]{64}$/.test(k);
+const aes=k=>crypto.subtle.importKey("raw",Uint8Array.from(k.match(/../g),x=>parseInt(x,16)),"AES-GCM",false,["encrypt","decrypt"]);
+const fileOf=async k=>hex(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode("file:"+k)))).slice(0,32)+".json";
+const seal=async(k,o)=>{const iv=crypto.getRandomValues(new Uint8Array(12));return b64(iv)+"."+b64(new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},await aes(k),new TextEncoder().encode(JSON.stringify(o)))))};
+const unseal=async(k,t)=>{const[a,b]=t.trim().split(".");return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:un64(a)},await aes(k),un64(b))))};
+const body=m=>({h:m.house,n:m.name,l:lang,off:m.off,own:m.own,v:m.v||0});
+const readList=(o,k)=>({h:str(o.h,40),n:str(o.n,60),l:LANGS[o.l]?o.l:"en",off:list(o.off).map(x=>str(x,40)),own:own(o.own),v:Number.isFinite(o.v)?o.v:0,...(okKey(k)?{k}:{})});
+const setup=()=>{const M=S.madam;if(M&&!okKey(M.key)){M.key=rand(32);M.v=M.v||Date.now();save()}};
+let pushing=false,again=false,net="";
+const showNet=()=>{const e=$("net");if(e){e.textContent=net?T(net):"";e.classList.toggle("err",net==="netBad")}};
+const push=async()=>{const M=S.madam;if(!M?.token||!M.dirty)return;if(pushing){again=true;return}pushing=true;net="netWait";showNet();
+const v=M.v,tok=M.token,H={Authorization:"Bearer "+tok,Accept:"application/vnd.github+json"};
+try{const u=API+await fileOf(M.key),content=btoa(await seal(M.key,body(M)));let ok=false;
+for(let n=0;n<3&&!ok;n++){const g=await fetch(u+"?ref=data&t="+Date.now(),{headers:H,cache:"no-store"});if(g.status===401)throw"bad";
+const sha=g.ok?(await g.json()).sha:undefined;if(!g.ok&&g.status!==404)throw"off";
+const w=await fetch(u,{method:"PUT",headers:H,body:JSON.stringify({message:"Update task list",branch:"data",content,sha})});
+if(w.ok)ok=true;else if([401,403,404].includes(w.status))throw w.headers.get("x-ratelimit-remaining")==="0"||w.headers.get("retry-after")?"off":"bad";else if(w.status!==409&&w.status!==422)throw"off"}
+if(!ok)throw"off";if(S.madam===M){if(M.v===v&&M.token===tok)M.dirty=false;M.synced=true;save()}net="netOk"}
+catch(e){net=e==="bad"?"netBad":"netOff"}
+pushing=false;const full=S.me==="madam"&&!rep&&!editing&&document.activeElement?.id!=="tk";full&&net==="netOk"?draw():showNet();if(again){again=false;push()}};
+const touch=()=>{const M=S.madam;M.v=Math.max(Date.now(),(M.v||0)+1);M.dirty=true;save();push()};
+const changed=()=>{msg=S.madam.token?"":"changed";touch()};
+let pulling=false,last=0;
+const pull=async force=>{const L=S.helper?.link;if(S.me!=="helper"||!L||!okKey(L.k)||pulling||document.hidden||Date.now()-last<(force?5000:110000))return;
+pulling=true;last=Date.now();try{const g=await fetch(API+await fileOf(L.k)+"?ref=data&t="+Date.now(),{headers:{Accept:"application/vnd.github.raw+json"},cache:"no-store"});
+if(g.ok){const o=readList(await unseal(L.k,await g.text()),L.k);
+if(S.helper?.link===L&&o.h===L.h&&o.v>(L.v||0)){S.helper.link=o;save();if(S.me==="helper"&&!rep){msg="auto";err="";const y=scrollY;draw();scrollTo(0,y)}}}}catch{}pulling=false};
+const invite=()=>{setup();const m=S.madam;return base()+"#j="+pack({...body(m),k:m.key})};
 const inviteText=()=>UI[lang].invMsg+"\n"+invite();
 const report=()=>{const L=S.helper.link,a=flat(L),s=marks(),g=v=>a.filter(t=>s[t.i]===v).map(t=>t.i),y=g("yes"),c={};
 for(const t of L?.own||[])if(t.t)c[t.i]=t.t;
@@ -112,10 +146,10 @@ return UI[l].repMsg.replace("{n}",()=>S.helper.name).replace("{y}",y.length).rep
 const readHash=()=>{const m=location.hash.match(/^#([jr])=(.+)$/);if(!m)return;
 history.replaceState(null,"",location.pathname+location.search);msg=err="";ask=rep=null;
 try{const o=unpack(m[2]);if(!o||typeof o!=="object")throw 0;
-if(m[1]==="j"){const L={h:str(o.h,40),n:str(o.n,60),l:LANGS[o.l]?o.l:"en",off:list(o.off).map(x=>str(x,40)),own:own(o.own)};if(!L.h)throw 0;
+if(m[1]==="j"){let L=readList(o,o.k);if(!L.h)throw 0;
 rep=null;const H=S.helper;
 if(!H){inv=L;S.me=null;view="signup-helper"}
-else if(!H.link||H.link.h===L.h){const same=H.link;H.link=L;msg=same?"updated":"linkOk";view="";if(S.me!=="helper"){S.me=null;view="login-helper"}}
+else if(!H.link||H.link.h===L.h){const same=H.link;if(same?.v>L.v&&same.k===L.k)L=same;H.link=L;msg=same?"updated":"linkOk";view="";if(S.me!=="helper"){S.me=null;view="login-helper"}}
 else{inv=L;ask="change";view="";if(S.me!=="helper"){S.me=null;view="login-helper"}}
 save()}
 else{const ids=v=>list(v).map(x=>str(x,40)),c={};for(const k in o.c||{})if(okId(k))c[k]=str(o.c[k],200);
@@ -143,8 +177,9 @@ const form=t=>`<form id="tf"><label>${T("tTitle")}<input id="tt" maxlength="200"
 ${STD.includes(t.i)?`<small class="h">${T("noTr")}</small>`:`<label>${T("tWhere")}<select id="ts">${["kitchen","house"].map(s=>`<option value="${s}"${t.s===s?" selected":""}>${T(s)}</option>`).join("")}</select></label>`}<button class="p">${T("save")}</button>${STD.includes(t.i)&&S.madam.own.some(x=>x.i===t.i)?`<button type="button" data-a="reset" data-v="${t.i}">${T("reset")}</button>`:""}<button type="button" data-a="noedit">${T("cancel")}</button></form>`;
 const madam=()=>{const M=S.madam,rs=Object.values(M.reports).sort((a,b)=>ms(b.d)-ms(a.d));
 return topbar(T("hello",{n:M.name}))+notes()+`<h2>${T("reports")}</h2>${rs.length?`<ul class="rows">${rs.map(r=>`<li><span><b>${esc(nice(r.d))}</b><br>${T("count",{y:r.y.length,t:r.y.length+r.x.length+r.u.length})}</span><button data-a="openrep" data-v="${esc(r.d)}">${T("report")}</button></li>`).join("")}</ul>`:`<p>${T("noRep")}</p>`}
-<h2>${T("step")}</h2><p>${T("stepSub")}</p><div class="send"><a class="b" target="_blank" rel="noopener" href="${esc(wa(inviteText()))}">${T("sendInv")}</a><button data-a="copyinv">${T("copyInv")}</button></div>
-<h2>${T("tasks")}</h2><p>${T("tasksSub")}</p>${editing&&!editing.i?form(editing):`<button data-a="add" class="p">${T("add")}</button>`}
+<h2>${T("step")}</h2><p>${T(M.token?"stepOnce":"stepSub")}</p><div class="send"><a class="b" target="_blank" rel="noopener" href="${esc(wa(inviteText()))}">${T("sendInv")}</a><button data-a="copyinv">${T("copyInv")}</button></div>
+<h2>${T("auto_")}</h2>${M.token?`<p>${T("autoOn")}</p><p class="msg" id="net" role="status"></p><button class="link red" data-a="notoken">${T("autoStop")}</button>`:`<p>${T("autoSub")}</p><ol>${["a1","a2","a3","a4"].map(k=>`<li>${T(k)}</li>`).join("")}</ol><p><a class="b" style="max-width:460px" target="_blank" rel="noopener" href="${esc(TOKEN_URL)}">${T("autoOpen")}</a></p><form id="kf"><label>${T("autoKey")}<input id="tk" type="password" autocomplete="off" spellcheck="false" maxlength="300"><small class="h">${T("autoSafe")}</small></label><button class="p">${T("autoStart")}</button></form><p class="msg" id="net" role="status"></p>`}
+<h2>${T("tasks")}</h2><p>${T(M.token?"tasksAuto":"tasksSub")}</p>${editing&&!editing.i?form(editing):`<button data-a="add" class="p">${T("add")}</button>`}
 ${tasks(M,true).map(([s,l])=>`<h3 style="margin-top:24px">${T(s)}</h3><ul class="rows">${l.map(t=>{if(editing?.i===t.i)return`<li>${form(editing)}</li>`;const c=isOwn(t.i),off=M.off.includes(t.i);return`<li><button class="open${off?" off":""}" id="e-${t.i}" data-a="edit" data-v="${t.i}"><span>${esc(t.t)}</span><small>${T("edit")}</small></button><div><button class="link ${off?"":"red"}" data-a="${c?"delown":"toggle"}" data-v="${t.i}">${T(off?"restore":"remove")}</button></div></li>`}).join("")}</ul>`).join("")}`};
 const helper=()=>{const H=S.helper,L=H.link,s=marks();
 return topbar(H.name,L?T("linked",{n:L.n}):T("notLinked"))+notes()+(ask==="change"&&inv?`<div class="ask"><p>${esc(T("changeAsk",{n:inv.n,o:L?.n}))}</p><div class="send"><button class="p" data-a="relink">${T("yesLink")}</button><button data-a="noask">${T("cancel")}</button></div></div>`:"")
@@ -160,7 +195,7 @@ $("langs").innerHTML=Object.entries(LANGS).map(([k,v])=>`<button data-a="lang" d
 const[k,r]=view.split("-");
 $("app").innerHTML=rep?repView(rep):S.me==="madam"&&S.madam?madam():S.me==="helper"&&S.helper?helper():k?auth(k,r):who();
 if(keep.nm!==undefined&&$("nm")||keep.tt!==undefined&&$("tt"))for(const i in keep)if($(i))$(i).value=keep[i];
-progress()};
+progress();showNet()};
 const go=()=>{draw();scrollTo(0,0)};
 const copy=async(t,done)=>{let m="copied";try{await navigator.clipboard.writeText(t)}catch{m="noCopy"}done(m)};
 const A={
@@ -171,6 +206,7 @@ forgot:()=>{ask="forgot";draw()},noask:()=>{ask=null;inv=null;draw()},
 wipe:v=>{const L=v==="helper"&&(inv||S.helper?.link);delete S[v];if(v==="helper")try{Object.keys(localStorage).filter(k=>k.startsWith(OLD)).forEach(k=>localStorage.removeItem(k))}catch{}
 if(L)inv=L;ask=null;err=msg="";view="signup-"+v;save();go()},
 logout:()=>{S.me=null;view=msg=err="";ask=editing=null;save();go()},
+notoken:()=>{const M=S.madam;delete M.token;net="";save();draw()},
 closerep:()=>{rep=null;if(S.me!=="madam"&&S.madam&&S.me!=="helper")view="login-madam";go()},
 openrep:v=>{rep=S.madam.reports[v];go()},
 relink:()=>{S.helper.link=inv;inv=ask=null;msg="linkOk";save();go()},
@@ -178,10 +214,10 @@ copyinv:()=>copy(inviteText(),m=>{msg=m;err="";draw();document.querySelector(".m
 copyrep:()=>copy(report(),m=>{$("cp").textContent=T(m)}),
 add:()=>{$("tf")?.remove();editing={i:"",s:"kitchen",t:"",w:"",p:"",n:""};draw();$("tt").focus()},
 edit:v=>{const t=tasks(S.madam,true).flatMap(x=>x[1]).find(t=>t.i===v);if(!t)return;editing={...t};msg=err="";$("tf")?.remove();draw();$("tf").scrollIntoView({block:"nearest"});$("tt").focus({preventScroll:true})},
-reset:v=>{S.madam.own=S.madam.own.filter(t=>t.i!==v);editing=null;msg="changed";err="";save();draw();$("e-"+v).focus()},
+reset:v=>{S.madam.own=S.madam.own.filter(t=>t.i!==v);editing=null;err="";changed();draw();$("e-"+v).focus()},
 noedit:()=>{editing=null;err="";draw()},
-toggle:v=>{const o=S.madam.off;S.madam.off=o.includes(v)?o.filter(x=>x!==v):[...o,v];msg="changed";err="";save();draw()},
-delown:v=>{S.madam.own=S.madam.own.filter(t=>t.i!==v);if(editing?.i===v)editing=null;msg="changed";err="";save();draw()},
+toggle:v=>{const o=S.madam.off;S.madam.off=o.includes(v)?o.filter(x=>x!==v):[...o,v];err="";changed();draw()},
+delown:v=>{S.madam.own=S.madam.own.filter(t=>t.i!==v);if(editing?.i===v)editing=null;err="";changed();draw()},
 mark:(v,b)=>{if(day!==today())return go();const s=marks(),i=b.dataset.i;if(s[i]===v)delete s[i];else s[i]=v;
 try{localStorage.setItem(OLD+day,JSON.stringify(s))}catch{canSave=false;return draw()}
 $("t-"+i).className=s[i]||"";for(const x of["yes","no"])$(i+"-"+x).setAttribute("aria-pressed",s[i]===x);progress()}};
@@ -191,15 +227,19 @@ document.addEventListener("submit",async e=>{e.preventDefault();if(e.target.id==
 if(!t.t){err="needTitle";msg="";draw();return $("tt").focus()}const o=S.madam.own;
 if(STD.includes(t.i)){const was=o.find(x=>x.i===t.i),z={i:t.i,s:t.s},d=std(t.i);let any=false;
 for(const k in F){const v=t[k]!==(editing[k]||"")?t[k]:was?.[k];if(v!==undefined&&v!==d[k]){z[k]=v;any=true}}
-S.madam.own=o.filter(x=>x.i!==t.i);if(any)S.madam.own.push(z);editing=null;msg="changed";err="";save();draw();return $("e-"+t.i).focus()}
-if(t.i)S.madam.own=o.map(x=>x.i===t.i?t:x);else o.push({...t,i:"c"+rand(4)});editing=null;msg="changed";err="";save();return draw()}
+S.madam.own=o.filter(x=>x.i!==t.i);if(any)S.madam.own.push(z);editing=null;err="";changed();draw();return $("e-"+t.i).focus()}
+if(t.i)S.madam.own=o.map(x=>x.i===t.i?t:x);else o.push({...t,i:"c"+rand(4)});editing=null;err="";changed();return draw()}
+if(e.target.id==="kf"){const k=$("tk").value.trim(),M=S.madam;if(!/^(github_pat_|ghp_)\w{20,}$/.test(k)){net="netBad";return showNet()}
+setup();M.token=k;$("kf").remove();touch();return draw()}
 if(busy)return;busy=true;try{const{k,r}=e.target.dataset,n=$("nm").value.trim(),p=$("pw").value;msg=err="";
 if(k==="signup"){if(!n||p.length<4){err="short";return draw()}const salt=rand(16),h=await hash(p,salt);
 S[r]=r==="madam"?{name:n,salt,hash:h,house:rand(8),off:[],own:[],reports:{}}:{name:n,salt,hash:h,link:inv};if(r==="helper"&&inv){msg="linkOk";inv=null}}
 else{const a=S[r];if(a.name.toLowerCase()!==n.toLowerCase()||await hash(p,a.salt)!==a.hash){err="bad";return draw()}}
-S.me=r;S.lang=lang;view="";if(ask!=="change")ask=null;save();go()}finally{busy=false}});
-addEventListener("hashchange",()=>{if(/^#[jr]=/.test(location.hash)){readHash();go()}});
+S.me=r;S.lang=lang;view="";if(ask!=="change")ask=null;save();go();start()}finally{busy=false}});
+addEventListener("hashchange",()=>{if(/^#[jr]=/.test(location.hash)){readHash();go();start()}});
 const tick=()=>{if(day!==today()&&!editing)draw()};
-document.addEventListener("visibilitychange",()=>{if(!document.hidden)tick()});setInterval(tick,60000);
-readHash();draw();
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){tick();start()}});
+setInterval(()=>{tick();push();pull()},60000);addEventListener("online",start);
+function start(){push();pull(true)}
+readHash();draw();start();
 }</script></body></html>
